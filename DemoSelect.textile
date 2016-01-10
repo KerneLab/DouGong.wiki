@@ -62,7 +62,7 @@ Select select = SQL.from(d = SQL.table(DEPT.class, "d")) //
 
 输出select
 
-bc. System.out.println(select.toString(new StringBuilder())));
+bc. System.out.println(select.toString(new StringBuilder()));
 
 得到
 
