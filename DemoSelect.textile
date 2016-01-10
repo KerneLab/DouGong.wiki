@@ -1,0 +1,73 @@
+假设有如下DEPT数据表
+
+bc. CREATE TABLE `DEPT` (
+	`COMP_ID` INT(11) NOT NULL,
+	`DEPT_ID` INT(11) NOT NULL,
+	`DEPT_NAME` TEXT NOT NULL
+)
+
+与如下STAF数据表
+
+bc. CREATE TABLE `STAF` (
+	`COMP_ID` INT(11) NOT NULL,
+	`DEPT_ID` INT(11) NOT NULL,
+	`STAF_ID` INT(11) NOT NULL,
+	`STAF_NAME` TEXT NOT NULL,
+	`STAF_SALARY` FLOAT(8,2) NOT NULL
+)
+
+要通过 *斗拱* 得到Select语句，首先需要根据上述表结构创建对应的Java类：
+
+<pre><code>public class DEPT extends AbstractTable
+{
+	public Column	COMP_ID;
+
+	public Column	DEPT_ID;
+
+	public Column	DEPT_NAME;
+}</code></pre>
+
+与
+
+<pre><code>public class STAF extends AbstractTable
+{
+	public Column	COMP_ID;
+
+	public Column	DEPT_ID;
+
+	public Column	STAF_ID;
+
+	public Column	STAF_NAME;
+
+	public Column	STAF_SALARY;
+}</code></pre>
+
+随后，构造一个SQL对象，以MariaDB的Provider作为构造参数为例：
+
+bc. public final static SQL	SQL	= new SQL(new MariaProvider());
+
+使用该SQL对象构造Select语句
+
+bc. DEPT d = null;
+STAF s = null;
+Select select = SQL.from(d = SQL.table(DEPT.class, "d")) //
+			.join(s = SQL.table(STAF.class, "s"), s.DEPT_ID.eq(d.DEPT_ID)) //
+			.select(d.COMP_ID.as("comp"), //
+					s.DEPT_ID.as("dept"), //
+					s.STAF_ID.as("staf"), //
+					s.STAF_SALARY.multiply(SQL.expr("0.1")).as("tax") //
+			) //
+			.where(d.COMP_ID.gt(SQL.expr("0"))) //
+			.orderBy(s.STAF_ID);
+
+输出select
+
+bc. makeSelect().toString(new StringBuilder()))
+
+得到
+
+bc. SELECT `d`.`COMP_ID` `comp`,`s`.`DEPT_ID` `dept`,`s`.`STAF_ID` `staf`,`s`.`STAF_SALARY`*0.1 `tax`
+FROM `DEPT` `d`
+INNER JOIN `STAF` `s` ON `s`.`DEPT_ID`=`d`.`DEPT_ID`
+WHERE `d`.`COMP_ID`>0
+ORDER BY `s`.`STAF_ID` ASC
