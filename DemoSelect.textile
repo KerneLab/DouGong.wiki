@@ -1,35 +1,42 @@
 假设有如下DEPT数据表
 
-bc. CREATE TABLE `DEPT` (
+```sql
+CREATE TABLE `DEPT` (
 	`COMP_ID` INT(11) NOT NULL,
 	`DEPT_ID` INT(11) NOT NULL,
 	`DEPT_NAME` TEXT NOT NULL
 )
+```
 
 与STAF数据表
 
-bc. CREATE TABLE `STAF` (
+```sql
+CREATE TABLE `STAF` (
 	`COMP_ID` INT(11) NOT NULL,
 	`DEPT_ID` INT(11) NOT NULL,
 	`STAF_ID` INT(11) NOT NULL,
 	`STAF_NAME` TEXT NOT NULL,
 	`STAF_SALARY` FLOAT(8,2) NOT NULL
 )
+```
 
 要通过 *斗拱* 得到Select语句，首先需要根据上述表结构创建对应的Java类：
 
-<pre><code>public class DEPT extends AbstractTable
+```java
+public class DEPT extends AbstractTable
 {
 	public Column	COMP_ID;
 
 	public Column	DEPT_ID;
 
 	public Column	DEPT_NAME;
-}</code></pre>
+}
+```
 
 与
 
-<pre><code>public class STAF extends AbstractTable
+```java
+public class STAF extends AbstractTable
 {
 	public Column	COMP_ID;
 
@@ -40,15 +47,19 @@ bc. CREATE TABLE `STAF` (
 	public Column	STAF_NAME;
 
 	public Column	STAF_SALARY;
-}</code></pre>
+}
+```
 
 随后，构造一个SQL对象，以MariaDB的Provider作为构造参数为例：
 
-bc. public final static SQL	SQL	= new SQL(new MariaProvider());
+```java
+public final static SQL	SQL	= new SQL(new MariaProvider());
+```
 
 使用该SQL对象构造Select语句
 
-bc. DEPT d = null;
+```java
+DEPT d = null;
 STAF s = null;
 Select select = SQL.from(d = SQL.table(DEPT.class, "d")) //
 			.join(s = SQL.table(STAF.class, "s"), s.DEPT_ID.eq(d.DEPT_ID)) //
@@ -59,15 +70,20 @@ Select select = SQL.from(d = SQL.table(DEPT.class, "d")) //
 			) //
 			.where(d.COMP_ID.gt(SQL.expr("0"))) //
 			.orderBy(s.STAF_ID);
+```
 
 输出select
 
-bc. System.out.println(select.toString(new StringBuilder()));
+```java
+System.out.println(select.toString(new StringBuilder()));
+```
 
 得到
 
-bc. SELECT `d`.`COMP_ID` `comp`,`s`.`DEPT_ID` `dept`,`s`.`STAF_ID` `staf`,`s`.`STAF_SALARY`*0.1 `tax`
+```sql
+SELECT `d`.`COMP_ID` `comp`,`s`.`DEPT_ID` `dept`,`s`.`STAF_ID` `staf`,`s`.`STAF_SALARY`*0.1 `tax`
 FROM `DEPT` `d`
 INNER JOIN `STAF` `s` ON `s`.`DEPT_ID`=`d`.`DEPT_ID`
 WHERE `d`.`COMP_ID`>0
 ORDER BY `s`.`STAF_ID` ASC
+```
